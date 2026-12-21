@@ -62,11 +62,11 @@ Details: [Architecture](docs/architecture.md) · [Auth flows](docs/auth-flows.md
 
 | Contract | Address |
 |---|---|
-| Registry | [`CA6H2DQV…UX4QO`](https://stellar.expert/explorer/testnet/contract/CA6H2DQVL6RN4UBAHHWZQASWDUIYA4O3CUZIUKD63D4QIIEUHGJUX4QO) |
-| Test NFT | [`CDVWUFUP…OQN3V`](https://stellar.expert/explorer/testnet/contract/CDVWUFUPRRCPICQJD2FBJMXXZRNMZWMHSKCE7QOTCFMFW2OQYV5OQN3V) |
-| Account wasm hash | `2f8d6e81…aabd4b0` |
+| Registry | [`CC2LMCUR…6BAEJO`](https://stellar.expert/explorer/testnet/contract/CC2LMCURMPZVZ3LS6D4VA7ZNA6XIRNMCCH36VHD4RQAA4QXDVV6BAEJO) |
+| Test NFT | [`CBSZIFWG…ETJWOP2`](https://stellar.expert/explorer/testnet/contract/CBSZIFWGNPBX7T6VHQMDBCWONABEQWQWOAQTFFHGDF7SYNBHFETJWOP2) |
+| Account wasm hash | `f1fa4218…4ccc086` |
 
-Full ids are in [`deployments/testnet.json`](deployments/testnet.json).
+Full ids are in [`deployments/testnet.json`](deployments/testnet.json). Redeployed on 2026-12-21 with the ownership-cycle guard; the first deployment (2026-11-10) is kept in [`deployments/testnet-2026-11-10.json`](deployments/testnet-2026-11-10.json). Accounts are not upgradeable, so accounts created by the first registry keep the old code.
 
 ## Repository layout
 

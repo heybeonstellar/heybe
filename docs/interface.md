@@ -64,7 +64,7 @@ pub trait HeybeAccount {
 
     /// Path A. Calls `func` on `target` with `args` as this account.
     /// Requires the current owner's auth.
-    /// Errors: Locked, SelfOwned, SelfTransferBlocked.
+    /// Errors: Locked, SelfOwned, SelfTransferBlocked, CycleBlocked.
     fn execute(env: Env, target: Address, func: Symbol, args: Vec<Val>) -> Result<Val, AccountError>;
 
     /// Locks the account until `until_ledger`. While locked, execute and
@@ -99,10 +99,11 @@ impl CustomAccountInterface for Account {
 | Code | Name | When |
 |---|---|---|
 | 1 | `Locked` | The current ledger is before `locked_until` |
-| 2 | `SelfOwned` | `owner_of` returns the account itself (the account would be unreachable) |
-| 3 | `SelfTransferBlocked` | `execute` tries to transfer the bound NFT to the account itself |
+| 2 | `SelfOwned` | The account's NFT is inside the account itself, directly or through a chain of accounts (the account would be unreachable) |
+| 3 | `SelfTransferBlocked` | `execute` tries to send an NFT into that NFT's own account |
 | 4 | `InvalidDelegates` | Path B auth entry carries delegates other than exactly `[owner]` |
 | 5 | `InvalidLock` | `until_ledger` is not after the current lock, is in the past, or is too far ahead |
+| 6 | `CycleBlocked` | `execute` tries to send an NFT into an account whose chain of owners leads back to that NFT's account |
 
 ### Account events
 
@@ -114,6 +115,7 @@ impl CustomAccountInterface for Account {
 ### Limits
 
 - `MAX_LOCK_LEDGERS = 535_680`, about 31 days at 5-second ledgers. This keeps a lost lock from freezing an account for a long time.
+- `MAX_CHAIN_DEPTH = 8`: how many accounts up a chain of nested accounts the cycle checks look. Deeper nesting is allowed; a cycle longer than this is not detected.
 - The self-transfer check covers the bound NFT's SEP-50 functions:
   - `transfer(from, to, token_id)`, checking argument index 1
   - `transfer_from(spender, from, to, token_id)`, checking argument index 2

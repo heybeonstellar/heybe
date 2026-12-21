@@ -3,7 +3,7 @@
 // Proves, with public transactions, that control of a Heybe account follows
 // its NFT: funding before deployment, permissionless creation, Path A
 // (execute), Path B (CAP-71 delegation with a real G-key signature), the
-// self-transfer guard and the lock.
+// ownership-cycle guards and the lock.
 //
 //   cd scripts && npm run flows
 //
@@ -127,6 +127,45 @@ const selfTransfer = await expectRejected(ayse, accountId, "execute", [
   vec([addr(ayse.publicKey()), addr(accountId), u32(tokenId)]),
 ]);
 ev.note("guard_self_transfer", "Sending the bound NFT into its own account through execute is blocked (SelfTransferBlocked = #3)", selfTransfer);
+
+// 12b. Ownership cycles with NFTs held inside accounts. The account mints a
+// second NFT into itself, which gets an account of its own; that account
+// mints a third NFT into itself (Ayşe authorizes through the account above).
+const transferNft = (from: string, to: string, id: number) =>
+  [addr(d.testNft), sym("transfer"), vec([addr(from), addr(to), u32(id)])];
+const mintInto = (holder: string) => [addr(d.testNft), sym("mint"), vec([addr(holder)])];
+
+const heldMint = await invoke(ayse, accountId, "execute", mintInto(accountId));
+const held = Number(heldMint.value);
+ev.tx("mint_into_account", `Through execute, the account mints test NFT #${held} into itself`, heldMint);
+const heldCreated = await invoke(ayse, d.registry, "create_account", [addr(d.testNft), u32(held)]);
+const heldAccount = String(heldCreated.value);
+ev.tx("create_held_account", `NFT #${held}, held inside the account, gets an account of its own`, heldCreated);
+
+const intoOwn = await expectRejected(ayse, accountId, "execute", transferNft(accountId, heldAccount, held));
+ev.note(
+  "guard_held_into_own_account",
+  `Sending NFT #${held} from the account into NFT #${held}'s own account is blocked (SelfTransferBlocked = #3)`,
+  intoOwn,
+);
+
+const innerMint = await invoke(ayse, accountId, "execute", [
+  addr(heldAccount),
+  sym("execute"),
+  vec(mintInto(heldAccount)),
+]);
+const inner = Number(innerMint.value);
+ev.tx("mint_into_nested_account", `Ayşe, through both accounts, mints test NFT #${inner} into NFT #${held}'s account`, innerMint);
+const innerCreated = await invoke(ayse, d.registry, "create_account", [addr(d.testNft), u32(inner)]);
+const innerAccount = String(innerCreated.value);
+ev.tx("create_nested_account", `NFT #${inner} gets an account of its own`, innerCreated);
+
+const cycle = await expectRejected(ayse, accountId, "execute", transferNft(accountId, innerAccount, held));
+ev.note(
+  "guard_cycle",
+  `Sending NFT #${held} into NFT #${inner}'s account would make the two accounts own each other; execute blocks it (CycleBlocked = #6)`,
+  cycle,
+);
 
 // 13. Lock
 const latest = await server.getLatestLedger();

@@ -17,10 +17,10 @@ Token-bound accounts on EVM have a known set of failure modes. This document lis
 **Risk.** If an account comes to own its own NFT, the owner becomes the account itself and nobody can authorize it again. The same happens if two accounts own each other's NFTs.
 
 **Mitigation.**
-- `execute` rejects transferring the bound NFT to the account itself (`SelfTransferBlocked`).
-- `execute`, `lock` and `__check_auth` fail with `SelfOwned` when `owner_of` returns the account. This prevents infinite recursion and makes the state visible.
+- Every NFT transfer that `execute` forwards (SEP-50 `transfer` / `transfer_from`) is checked first. The account walks the chain of Heybe accounts up from the recipient, up to `MAX_CHAIN_DEPTH` (8). It refuses with `SelfTransferBlocked` when the recipient is the NFT's own account, and with `CycleBlocked` when the chain leads back to it. This covers NFTs held inside accounts, which always leave through `execute`.
+- `execute`, `lock` and `__check_auth` walk the same chain and fail with `SelfOwned` when the account's NFT is inside the account itself, directly or through other accounts. This prevents infinite recursion and makes the state visible.
 
-**Residual.** The owner can still transfer the NFT to the account directly through the NFT contract, which is how wallets and marketplaces move NFTs, and Heybe cannot see that call. Longer cycles (A's NFT inside B's account and B's NFT inside A's) are not detected on chain: `SelfOwned` only looks one step up, and authorizing such an account fails without a clear error. Once a cycle forms, the NFTs and everything in their accounts are locked for good.
+**Residual.** An NFT held by a person moves through the NFT contract directly, which is how wallets and marketplaces move NFTs, and Heybe cannot see that call. Such a transfer can still close a cycle; the accounts in it then fail with `SelfOwned`, and the NFTs and everything in their accounts are locked for good. Cycles longer than `MAX_CHAIN_DEPTH` are not detected.
 
 The demo app refuses a hand-over to the NFT's own account. Before any other hand-over it walks the chain of Heybe accounts from the recipient and refuses if it leads back to the NFT. It cannot recognize an account that is not created yet, so a cycle through one is not caught.
 
