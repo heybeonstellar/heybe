@@ -20,13 +20,17 @@ Token-bound accounts on EVM have a known set of failure modes. This document lis
 - `execute` rejects transferring the bound NFT to the account itself (`SelfTransferBlocked`).
 - `execute`, `lock` and `__check_auth` fail with `SelfOwned` when `owner_of` returns the account. This prevents infinite recursion and makes the state visible.
 
-**Residual.** The owner can still transfer the NFT to the account directly through the NFT contract, and Heybe cannot see that call. Longer cycles (A owns B's NFT, B owns A's NFT) are not detected. The demo warns before such transfers. A follow-up may add an optional NFT-side extension that refuses transfers into the bound account.
+**Residual.** The owner can still transfer the NFT to the account directly through the NFT contract, which is how wallets and marketplaces move NFTs, and Heybe cannot see that call. Longer cycles (A's NFT inside B's account and B's NFT inside A's) are not detected on chain: `SelfOwned` only looks one step up, and authorizing such an account fails without a clear error. Once a cycle forms, the NFTs and everything in their accounts are locked for good.
+
+The demo app refuses a hand-over to the NFT's own account. Before any other hand-over it walks the chain of Heybe accounts from the recipient and refuses if it leads back to the NFT. It cannot recognize an account that is not created yet, so a cycle through one is not caught.
+
+A follow-up may add an optional NFT-side extension that refuses transfers into the bound account.
 
 ## 3. Burned NFT
 
 **Risk.** If the NFT is burned, `owner_of` fails and the account can never authorize again. Its assets are stuck. Metaplex Core has the same property.
 
-**Mitigation.** Documented. The demo asks users to empty the account before burning.
+**Mitigation.** Documented. Burning is a deliberate act of the owner, but the owner may not know the account holds assets, and anything sent to the account's address after the burn is lost too. Apps should warn before burning an NFT whose account holds assets. The demo app has no burn action.
 
 **Residual.** Assets sent to the account of a burned NFT are unrecoverable.
 
