@@ -329,6 +329,133 @@ fn self_owned_account_reports_self_owned() {
     assert_eq!(s.account.try_lock(&100), Err(Ok(AccountError::SelfOwned)));
 }
 
+/// Registers the account bound to `token_id` of the setup's NFT collection.
+fn account_for<'a>(s: &Setup, token_id: u32) -> HeybeAccountClient<'a> {
+    let id = s.env.register(HeybeAccount, (s.nft.address.clone(), token_id));
+    HeybeAccountClient::new(&s.env, &id)
+}
+
+fn nft_transfer_args(env: &Env, from: &Address, to: &Address, token_id: u32) -> Vec<Val> {
+    (from.clone(), to.clone(), token_id).into_val(env)
+}
+
+#[test]
+fn blocks_sending_a_held_nft_into_its_own_account() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    // The account holds another NFT, which has an account of its own.
+    env.mock_all_auths();
+    let held = s.nft.mint(&s.account.address);
+    let held_account = account_for(&s, held);
+
+    let args = nft_transfer_args(&env, &s.account.address, &held_account.address, held);
+    let res = s
+        .account
+        .try_execute(&s.nft.address, &symbol_short!("transfer"), &args);
+    assert_eq!(account_err(res), Some(AccountError::SelfTransferBlocked));
+    assert_eq!(s.nft.owner_of(&held), s.account.address);
+}
+
+#[test]
+fn blocks_closing_a_cycle_between_accounts() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    // A (the setup account) holds NFT b; b's account B holds NFT c; c has
+    // account C. Sending b into C would make B and C own each other.
+    env.mock_all_auths();
+    let b = s.nft.mint(&s.account.address);
+    let account_b = account_for(&s, b);
+    let c = s.nft.mint(&account_b.address);
+    let account_c = account_for(&s, c);
+
+    let args = nft_transfer_args(&env, &s.account.address, &account_c.address, b);
+    let res = s
+        .account
+        .try_execute(&s.nft.address, &symbol_short!("transfer"), &args);
+    assert_eq!(account_err(res), Some(AccountError::CycleBlocked));
+    assert_eq!(s.nft.owner_of(&b), s.account.address);
+}
+
+#[test]
+fn allows_nesting_that_does_not_close_a_cycle() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    // A holds b and c, each with its own account. Putting b inside C is
+    // ordinary nesting: C's chain leads up to A and then to Ali, not to b.
+    env.mock_all_auths();
+    let b = s.nft.mint(&s.account.address);
+    let c = s.nft.mint(&s.account.address);
+    let account_c = account_for(&s, c);
+
+    let args = nft_transfer_args(&env, &s.account.address, &account_c.address, b);
+    s.account
+        .execute(&s.nft.address, &symbol_short!("transfer"), &args);
+    assert_eq!(s.nft.owner_of(&b), account_c.address);
+}
+
+#[test]
+fn nested_account_answers_to_the_account_above_it() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    // b sits inside A, so A owns b's account. That is not a cycle.
+    env.mock_all_auths();
+    let b = s.nft.mint(&s.account.address);
+    let account_b = account_for(&s, b);
+    assert_eq!(account_b.owner(), s.account.address);
+    account_b.lock(&100);
+    assert_eq!(account_b.locked_until(), 100);
+}
+
+#[test]
+fn accounts_that_own_each_other_report_self_owned() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    // Ali closes the cycle directly through the NFT contract, which Heybe
+    // can't see: a inside B's account, b inside A's.
+    env.mock_all_auths();
+    let b = s.nft.mint(&ali);
+    let account_b = account_for(&s, b);
+    s.nft.transfer(&ali, &s.account.address, &b);
+    s.nft.transfer(&ali, &account_b.address, &s.token_id);
+
+    // A clear error on both sides, not recursion until the budget runs out.
+    assert_eq!(s.account.try_lock(&100), Err(Ok(AccountError::SelfOwned)));
+    assert_eq!(account_b.try_lock(&100), Err(Ok(AccountError::SelfOwned)));
+    let (xlm_id, _, _) = xlm(&env);
+    let args = transfer_args(&env, &s.account.address, &ali, 1);
+    let res = s
+        .account
+        .try_execute(&xlm_id, &symbol_short!("transfer"), &args);
+    assert_eq!(account_err(res), Some(AccountError::SelfOwned));
+}
+
+#[test]
+fn fungible_transfers_are_not_taken_for_nft_transfers() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+    let (xlm_id, xlm_client, xlm_admin) = xlm(&env);
+    xlm_admin.mint(&s.account.address, &50);
+
+    // An XLM payment to the account's own address carries an i128 amount,
+    // so the cycle guard leaves it alone.
+    env.mock_all_auths();
+    let args = transfer_args(&env, &s.account.address, &s.account.address, 5);
+    s.account
+        .execute(&xlm_id, &symbol_short!("transfer"), &args);
+    assert_eq!(xlm_client.balance(&s.account.address), 50);
+}
+
 #[test]
 fn burned_nft_freezes_the_account() {
     let env = Env::default();

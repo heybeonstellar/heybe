@@ -9,6 +9,13 @@
 //!   forwards to a target contract. Works with any wallet.
 //! - Path B, `__check_auth`: the account is a CAP-71 custom account that
 //!   delegates authentication to the current owner with `delegate_auth`.
+//!
+//! Ownership cycles. An NFT inside its own account, or NFTs inside each
+//! other's accounts, leave nobody who can authorize them. `execute` refuses
+//! NFT transfers that would close such a cycle, looking up the chain of
+//! accounts from the recipient, and an account caught in one fails with
+//! `SelfOwned` instead of recursing. Transfers made directly through the NFT
+//! contract never reach Heybe and cannot be refused here.
 
 #![no_std]
 
@@ -16,11 +23,15 @@ use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
     contract, contracterror, contractevent, contractimpl, contracttype,
     crypto::Hash,
-    symbol_short, vec, Address, Env, IntoVal, Symbol, TryFromVal, Val, Vec,
+    symbol_short, vec, Address, Env, Error, Executable, IntoVal, Symbol, TryFromVal, Val, Vec,
 };
 
 /// Longest lock an owner can set: about 31 days at 5-second ledgers.
 pub const MAX_LOCK_LEDGERS: u32 = 535_680;
+
+/// How many accounts up a chain of accounts inside accounts the cycle checks
+/// look. Deeper nesting is allowed, but a cycle longer than this is not seen.
+pub const MAX_CHAIN_DEPTH: u32 = 8;
 
 /// Instance TTL is extended once it drops below ~30 days, up to ~90 days.
 const DAY_IN_LEDGERS: u32 = 17_280;
@@ -33,14 +44,18 @@ const INSTANCE_TTL_EXTEND_TO: u32 = 90 * DAY_IN_LEDGERS;
 pub enum AccountError {
     /// The current ledger is before `locked_until`.
     Locked = 1,
-    /// `owner_of` returned the account itself; nobody can authorize it.
+    /// The account's NFT is inside the account itself, directly or through a
+    /// chain of accounts; nobody can authorize it.
     SelfOwned = 2,
-    /// `execute` tried to transfer the bound NFT to the account itself.
+    /// `execute` tried to send an NFT into its own account.
     SelfTransferBlocked = 3,
     /// A Path B auth entry carried delegates other than exactly `[owner]`.
     InvalidDelegates = 4,
     /// The requested lock is in the past, shorter than the current one, or too long.
     InvalidLock = 5,
+    /// `execute` tried to send an NFT into an account whose NFT is, somewhere
+    /// up the chain, inside the sent NFT's account: they would own each other.
+    CycleBlocked = 6,
 }
 
 #[contracttype]
@@ -120,8 +135,8 @@ impl HeybeAccount {
         ensure_unlocked(&env)?;
         owner.require_auth();
 
-        if target == bound_nft(&env) && is_bound_self_transfer(&env, &func, &args) {
-            return Err(AccountError::SelfTransferBlocked);
+        if let Some((to, token_id)) = nft_transfer(&env, &func, &args) {
+            guard_placement(&env, &target, token_id, &to)?;
         }
 
         let state = bump_state(&env);
@@ -217,13 +232,76 @@ fn current_owner(env: &Env) -> Address {
     )
 }
 
-/// The current owner, unless the account owns its own NFT.
+/// The current owner, unless the account's NFT is inside the account itself,
+/// directly or through a chain of accounts (which would otherwise recurse
+/// until the budget runs out).
 fn checked_owner(env: &Env) -> Result<Address, AccountError> {
     let owner = current_owner(env);
-    if owner == env.current_contract_address() {
-        return Err(AccountError::SelfOwned);
+    let me = env.current_contract_address();
+    let mut holder = owner.clone();
+    for _ in 0..MAX_CHAIN_DEPTH {
+        if holder == me {
+            return Err(AccountError::SelfOwned);
+        }
+        match bound_token_of(env, &holder).and_then(|(nft, id)| try_owner_of(env, &nft, id)) {
+            Some(next) => holder = next,
+            None => break,
+        }
     }
     Ok(owner)
+}
+
+/// The NFT an address is bound to, if it is a Heybe account (anything that
+/// answers `token()` like one). Plain Stellar accounts and missing contracts
+/// are not; a contract that fails or answers oddly is treated as not.
+fn bound_token_of(env: &Env, address: &Address) -> Option<(Address, u32)> {
+    if *address == env.current_contract_address() {
+        // Calling ourselves would be re-entry, which the host refuses.
+        return Some((bound_nft(env), bound_token_id(env)));
+    }
+    match address.executable() {
+        None | Some(Executable::Account) => return None,
+        _ => {}
+    }
+    match env.try_invoke_contract::<(Address, u32), Error>(address, &symbol_short!("token"), vec![env]) {
+        Ok(Ok(bound)) => Some(bound),
+        _ => None,
+    }
+}
+
+fn try_owner_of(env: &Env, nft: &Address, token_id: u32) -> Option<Address> {
+    match env.try_invoke_contract::<Address, Error>(
+        nft,
+        &symbol_short!("owner_of"),
+        vec![env, token_id.into_val(env)],
+    ) {
+        Ok(Ok(owner)) => Some(owner),
+        _ => None,
+    }
+}
+
+/// Refuses sending NFT `(nft, token_id)` to `to` when that would close an
+/// ownership cycle: `to` is the NFT's own account, or `to` is an account
+/// whose chain of owners leads back to the NFT's account.
+fn guard_placement(env: &Env, nft: &Address, token_id: u32, to: &Address) -> Result<(), AccountError> {
+    let mut holder = to.clone();
+    for depth in 0..MAX_CHAIN_DEPTH {
+        let Some((bound, bound_id)) = bound_token_of(env, &holder) else {
+            return Ok(());
+        };
+        if bound == *nft && bound_id == token_id {
+            return Err(if depth == 0 {
+                AccountError::SelfTransferBlocked
+            } else {
+                AccountError::CycleBlocked
+            });
+        }
+        match try_owner_of(env, &bound, bound_id) {
+            Some(next) => holder = next,
+            None => return Ok(()),
+        }
+    }
+    Ok(())
 }
 
 fn ensure_unlocked(env: &Env) -> Result<(), AccountError> {
@@ -246,25 +324,23 @@ fn extend_instance(env: &Env) {
         .extend_ttl(INSTANCE_TTL_THRESHOLD, INSTANCE_TTL_EXTEND_TO);
 }
 
-/// True when `func(args)` on the bound NFT contract would send the bound token
-/// to this account (SEP-50 `transfer` / `transfer_from`).
-fn is_bound_self_transfer(env: &Env, func: &Symbol, args: &Vec<Val>) -> bool {
+/// The recipient and token id when `func(args)` looks like a SEP-50 NFT
+/// transfer (`transfer(from, to, id)` / `transfer_from(spender, from, to, id)`
+/// with a `u32` id). Fungible transfers carry an `i128` amount and don't match.
+fn nft_transfer(env: &Env, func: &Symbol, args: &Vec<Val>) -> Option<(Address, u32)> {
     let (to_index, id_index) = if *func == symbol_short!("transfer") {
         (1, 2)
     } else if *func == Symbol::new(env, "transfer_from") {
         (2, 3)
     } else {
-        return false;
+        return None;
     };
-
-    let to = args
-        .get(to_index)
-        .and_then(|v| Address::try_from_val(env, &v).ok());
-    let id = args
-        .get(id_index)
-        .and_then(|v| u32::try_from_val(env, &v).ok());
-
-    to == Some(env.current_contract_address()) && id == Some(bound_token_id(env))
+    if args.len() != id_index + 1 {
+        return None;
+    }
+    let to = Address::try_from_val(env, &args.get(to_index)?).ok()?;
+    let id = u32::try_from_val(env, &args.get(id_index)?).ok()?;
+    Some((to, id))
 }
 
 #[cfg(test)]
