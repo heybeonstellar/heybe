@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["account", "registry", "test-nft"]
+members = ["account", "market", "registry", "test-nft"]
 
 [workspace.package]
 version = "0.1.0"

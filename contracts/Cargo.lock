@@ -870,6 +870,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "heybe-market"
+version = "0.1.0"
+dependencies = [
+ "heybe-account",
+ "heybe-registry",
+ "heybe-test-nft",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "heybe-registry"
 version = "0.1.0"
 dependencies = [

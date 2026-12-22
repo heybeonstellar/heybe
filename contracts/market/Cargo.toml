@@ -1,0 +1,21 @@
+[package]
+name = "heybe-market"
+description = "Reference sale contract for NFTs with a Heybe account: the buyer pays only if the account still holds what they saw."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+heybe-account = { path = "../account" }
+heybe-registry = { path = "../registry" }
+heybe-test-nft = { path = "../test-nft" }
