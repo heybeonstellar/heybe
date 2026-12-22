@@ -9,6 +9,7 @@
   "scripts": {
     "flows": "node flows/core.ts",
     "flow:8004": "node flows/stellar-8004.ts",
+    "flow:sale": "node flows/sale.ts",
     "evidence": "node evidence.ts"
   },
   "dependencies": {

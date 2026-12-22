@@ -42,6 +42,12 @@ TEST_NFT_ID=$(stellar contract deploy \
 
 XLM_SAC_ID=$(stellar contract id asset --asset native --network "$NETWORK")
 
+echo "Deploying market (prices in XLM)"
+MARKET_ID=$(stellar contract deploy \
+  --wasm "$WASM_DIR/heybe_market.wasm" \
+  --source "$DEPLOYER" --network "$NETWORK" 2>/dev/null \
+  -- --registry "$REGISTRY_ID" --currency "$XLM_SAC_ID")
+
 mkdir -p "$(dirname "$OUT")"
 cat > "$OUT" <<JSON
 {
@@ -52,6 +58,7 @@ cat > "$OUT" <<JSON
   "deployer": "$(stellar keys address "$DEPLOYER")",
   "accountWasmHash": "$ACCOUNT_WASM_HASH",
   "registry": "$REGISTRY_ID",
+  "market": "$MARKET_ID",
   "testNft": "$TEST_NFT_ID",
   "xlmSac": "$XLM_SAC_ID",
   "stellar8004IdentityRegistry": "CDE3K4COIAGWNNJQQLL26SYI3KBJF5FUDHXG5FA6GYDJCG7T5V7FIWZH"

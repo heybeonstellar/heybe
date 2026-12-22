@@ -3,7 +3,7 @@
 // Proves, with public transactions, that control of a Heybe account follows
 // its NFT: funding before deployment, permissionless creation, Path A
 // (execute), Path B (CAP-71 delegation with a real G-key signature), the
-// ownership-cycle guards and the lock.
+// ownership-cycle guards, the allowance guard and the lock.
 //
 //   cd scripts && npm run flows
 //
@@ -166,6 +166,21 @@ ev.note(
   `Sending NFT #${held} into NFT #${inner}'s account would make the two accounts own each other; execute blocks it (CycleBlocked = #6)`,
   cycle,
 );
+
+// 12c. Allowances: one granted now would still be spendable after a sale.
+const allowance = await expectRejected(ayse, accountId, "execute", [
+  addr(d.xlmSac),
+  sym("approve"),
+  vec([addr(accountId), addr(ayse.publicKey()), i128(xlm(5)), u32((await server.getLatestLedger()).sequence + 1000)]),
+]);
+ev.note("guard_allowance", "Even the owner cannot approve a spender for the account's XLM through execute (AllowanceBlocked = #7)", allowance);
+const allowanceB = await expectDelegatedRejected(bob, ayse, accountId, d.xlmSac, "approve", [
+  addr(accountId),
+  addr(ayse.publicKey()),
+  i128(xlm(5)),
+  u32((await server.getLatestLedger()).sequence + 1000),
+]);
+ev.note("guard_allowance_path_b", "The same approval signed through CAP-71 is rejected too", allowanceB);
 
 // 13. Lock
 const latest = await server.getLatestLedger();

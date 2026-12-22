@@ -33,6 +33,7 @@ export type Deployments = {
   networkPassphrase: string;
   accountWasmHash: string;
   registry: string;
+  market: string;
   testNft: string;
   xlmSac: string;
   stellar8004IdentityRegistry: string;
@@ -139,6 +140,39 @@ export async function invoke(
     throw new SimulationFailed(method, sim.error);
   }
   return submit(rpc.assembleTransaction(tx, sim).build(), signer);
+}
+
+/**
+ * Simulates and signs a call without sending it, so another transaction can
+ * land first. Submit it with `submitExpectingFailure`.
+ */
+export async function signOnly(
+  signer: Keypair,
+  contractId: string,
+  method: string,
+  args: xdr.ScVal[],
+): Promise<Transaction> {
+  const tx = buildCall(await server.getAccount(signer.publicKey()), contractId, method, args);
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) {
+    throw new SimulationFailed(method, sim.error);
+  }
+  const ready = rpc.assembleTransaction(tx, sim).build();
+  ready.sign(signer);
+  return ready;
+}
+
+/** Submits a signed transaction that the network must reject. */
+export async function submitExpectingFailure(tx: Transaction): Promise<TxResult> {
+  const sent = await server.sendTransaction(tx);
+  if (sent.status === "ERROR") {
+    throw new Error(`send failed: ${JSON.stringify(sent.errorResult ?? sent)}`);
+  }
+  const res = await server.pollTransaction(sent.hash, { attempts: 40 });
+  if (res.status !== "FAILED") {
+    throw new Error(`transaction ${sent.hash} was expected to fail but ended with ${res.status}`);
+  }
+  return { hash: sent.hash, value: undefined };
 }
 
 /** Read-only call through simulation. */
