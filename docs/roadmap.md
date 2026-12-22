@@ -8,7 +8,7 @@
 - [x] Spikes for the open questions. Results are in [auth flows](auth-flows.md#spike-results-nov-10-2026).
 - [x] Registry and account contracts
 - [x] OpenZeppelin-based test NFT
-- [x] Unit and end-to-end tests with real auth entries (26 tests). Covered:
+- [x] Unit and end-to-end tests with real auth entries. Covered:
   - control moves with the NFT
   - the previous owner and strangers are rejected
   - XLM balance
@@ -23,10 +23,18 @@
 - [x] Testnet deployment and scripted flows. Hashes are in [EVIDENCE.md](../EVIDENCE.md).
 - [x] stellar-8004 agent wallet flow on testnet
 - [x] Path B with a real G-key CAP-71 delegate signature on testnet
-- [ ] Web demo (Path A with Freighter; Path B if Freighter signs delegate entries)
+- [x] Web demo with your own wallet (Path A): [heybeonstellar.vercel.app/testnet](https://heybeonstellar.vercel.app/testnet)
 - [ ] Demo video
 - [ ] Design discussion on stellar-protocol GitHub Discussions
 - [ ] Feedback round with the Stellar Türkiye chapter
+
+### Hardening (December 2026)
+
+- [x] Ownership-cycle guard for NFTs held inside accounts
+- [x] Allowance guard: a seller can't leave a way to empty the account after a sale
+- [x] Reference market that checks `state` and balances in the transaction that pays
+- [x] Sale flow on testnet with a stellar-8004 agent, including a sale the network refuses
+- [ ] Sale screens in the web app
 
 ## Next sprint (proposed)
 
@@ -39,7 +47,6 @@
   - Includes an integration proposal for the stellar-8004 explorer.
 - **Contract features.**
   - Passkey (`C...`) owners in the app.
-  - Marketplace-side `state` checks.
   - Path B in the UI.
   - `u128` token id support.
   - Pre-authorizing deeper calls during `execute`.

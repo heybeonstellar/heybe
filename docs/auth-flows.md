@@ -11,7 +11,7 @@ owner signs:  account.execute(target, func, args)
 ```
 
 1. The account reads `owner = nft.owner_of(token_id)`.
-2. It rejects the call if the account is locked or if `owner` is the account itself.
+2. It rejects the call if the account is locked, if `owner` is the account itself, or if the call would grant an allowance or close an ownership cycle.
 3. It calls `owner.require_auth()`. The owner's signature on the transaction satisfies this, as with any Soroban call.
 4. It increments `state` and emits `executed`.
 5. It calls `target.func(args)`.
@@ -53,7 +53,7 @@ sequenceDiagram
     H->>A: __check_auth(payload, (), contexts)
     A->>N: owner_of(token_id)
     N-->>A: owner
-    A->>A: delegates == [owner]? not locked? owner != self?
+    A->>A: delegates == [owner]? not locked? owner != self? calls allowed?
     A->>H: delegate_auth(owner)
     H->>H: verify owner's signature on the same payload
 ```

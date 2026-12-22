@@ -24,6 +24,7 @@ flowchart LR
 |---|---|---|
 | Registry | Computes account addresses and deploys accounts | Yes |
 | Account | Holds assets, executes calls, authorizes as the NFT owner | Yes |
+| Market | Reference sale contract: checks the account before the buyer pays | Yes, optional |
 | NFT contract | Source of truth for ownership | No |
 | Stellar Asset Contracts | Keep the account's XLM / USDC balances | No |
 
@@ -82,6 +83,33 @@ sequenceDiagram
     Ali-xAccount: execute(...) rejected
 ```
 
+## A sale
+
+The [reference market](interface.md#market-reference) settles a sale in one transaction. The seller keeps the NFT, and the account keeps working, until that moment.
+
+```mermaid
+sequenceDiagram
+    participant Seller
+    participant Market
+    participant Account
+    participant NFT as NFT contract
+    participant Buyer
+
+    Seller->>Market: list(nft, 7, 25 XLM, until)
+    Market->>NFT: approve(market, 7)
+    Buyer->>Account: state(), balances (read only)
+    Buyer->>Market: buy(nft, 7, terms: 25 XLM, state 1, 9 XLM inside)
+    Market->>NFT: owner_of(7) = seller?
+    Market->>Account: state() = 1?
+    Market->>Account: balance >= 9 XLM?
+    alt everything matches
+        Market->>Seller: 25 XLM from the buyer
+        Market->>NFT: transfer_from(seller -> buyer, 7)
+    else anything changed
+        Market--xBuyer: the whole transaction fails, nothing moves
+    end
+```
+
 ## Storage and TTL
 
 | Contract | Storage | Contents |
@@ -89,6 +117,8 @@ sequenceDiagram
 | Registry | instance | account wasm hash |
 | Registry | persistent | `Created(nft, id)` → account address |
 | Account | instance | `nft`, `token_id`, `state` counter, `locked_until` |
+| Market | instance | registry, currency |
+| Market | temporary | `Listing(nft, id)`, gone soon after it expires |
 
 The account extends its instance TTL whenever it is used, and anyone can call `extend_ttl`. Archived entries can be restored, so assets are never lost to archival. Restoring costs a fee.
 

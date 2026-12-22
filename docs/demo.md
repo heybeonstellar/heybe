@@ -4,7 +4,7 @@ The demo shows one claim: **control of the account follows the NFT.** Every step
 
 ## Scripted flows (done)
 
-Two scripts run the whole lifecycle on testnet and record every transaction in [EVIDENCE.md](../EVIDENCE.md).
+Three scripts run the whole lifecycle on testnet and record every transaction in [EVIDENCE.md](../EVIDENCE.md).
 
 **Core flow:** `cd scripts && npm run flows`
 
@@ -31,18 +31,31 @@ It uses the stellar-8004 testnet identity registry `CDE3K4COIAGWNNJQQLL26SYI3KBJ
 6. The account now answers to Ayşe. She spends from it and re-binds it as the agent wallet in one call.
 7. Ali's attempt to spend fails on chain.
 
-## Web demo (next)
+**Sale flow:** `cd scripts && npm run flow:sale`
 
-Requires the Freighter browser extension on testnet and two accounts, Ali and Ayşe.
+It sells an agent together with its money through the [reference market](interface.md#market-reference).
+
+1. Ali registers an agent, creates its account and puts 10 XLM in it.
+2. Ali lists the agent for 25 XLM. The NFT stays with him, and the account keeps paying.
+3. Ayşe looks at the account and signs a purchase for exactly what she saw.
+4. Before it lands, Ali takes the 9 XLM out. Her purchase fails on chain, and she keeps her money.
+5. Ali tries to leave an allowance behind to use after the sale. The account refuses.
+6. Ali puts the money back. Ayşe looks again and buys: payment and agent change hands in one transaction.
+7. Ali is rejected. Ayşe spends from the account and binds it as the agent's wallet.
+
+## Web app (live)
+
+[heybeonstellar.vercel.app/testnet](https://heybeonstellar.vercel.app/testnet) runs the core flow in the browser with your own wallet, connected through Stellar Wallets Kit. The buyer, Bob, is a test key kept in the browser, so one wallet is enough. The app is not part of this repository.
 
 | Step | What you do | What you see |
 |---|---|---|
-| 1 | Connect Freighter as Ali | Ali's testnet address and XLM balance |
-| 2 | Mint a test NFT, or enter a stellar-8004 agent id | Token id and the NFT contract address |
-| 3 | Look up the account | The Heybe account address, computed before it exists |
-| 4 | Create the account | Deployment transaction |
-| 5 | Send XLM to the account | The account's balance |
-| 6 | Pay from the account to any address (Path A) | `execute` transaction and the new balance |
-| 7 | Transfer the NFT to Ayşe | NFT transfer transaction; the account shows Ayşe as owner |
-| 8 | Ali tries to pay from the account again | Rejected: Ali is no longer the owner |
-| 9 | Switch Freighter to Ayşe and pay from the account | Succeeds: same account address, new controller |
+| 1 | Connect your wallet | Your testnet address and XLM balance |
+| 2 | Mint a test NFT, or open an existing one such as a stellar-8004 agent | The NFT and its wallet address |
+| 3 | Put XLM in the wallet | The balance, before the wallet exists |
+| 4 | Create the wallet | Created at the address it already had |
+| 5 | Pay from the wallet | You own the NFT, so your signature works |
+| 6 | Hand the NFT to Bob | An ordinary NFT transfer; nothing in the wallet moves |
+| 7 | Try to pay again | Rejected on chain |
+| 8 | Pay as Bob | Same wallet, new owner |
+
+Next: buying and selling through the market in the same app.
