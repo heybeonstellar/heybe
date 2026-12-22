@@ -34,7 +34,7 @@
 - [x] Allowance guard: a seller can't leave a way to empty the account after a sale
 - [x] Reference market that checks `state` and balances in the transaction that pays
 - [x] Sale flow on testnet with a stellar-8004 agent, including a sale the network refuses
-- [ ] Sale screens in the web app
+- [x] Sale screens in the web app
 
 ## Next sprint (proposed)
 
