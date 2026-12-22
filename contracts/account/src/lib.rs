@@ -16,11 +16,17 @@
 //! accounts from the recipient, and an account caught in one fails with
 //! `SelfOwned` instead of recursing. Transfers made directly through the NFT
 //! contract never reach Heybe and cannot be refused here.
+//!
+//! Allowances. An allowance is spent with the spender's signature alone, so
+//! one granted before a sale would let the seller empty the account after it,
+//! through a lock and without moving `state`. The account therefore never
+//! grants one: both paths refuse `approve` and `approve_for_all`, except to
+//! revoke.
 
 #![no_std]
 
 use soroban_sdk::{
-    auth::{Context, CustomAccountInterface},
+    auth::{Context, ContractContext, CustomAccountInterface},
     contract, contracterror, contractevent, contractimpl, contracttype,
     crypto::Hash,
     symbol_short, vec, Address, Env, Error, Executable, IntoVal, Symbol, TryFromVal, Val, Vec,
@@ -56,6 +62,9 @@ pub enum AccountError {
     /// `execute` tried to send an NFT into an account whose NFT is, somewhere
     /// up the chain, inside the sent NFT's account: they would own each other.
     CycleBlocked = 6,
+    /// The account was asked to grant an allowance (`approve` or
+    /// `approve_for_all`), which would outlive a sale of the NFT.
+    AllowanceBlocked = 7,
 }
 
 #[contracttype]
@@ -135,9 +144,7 @@ impl HeybeAccount {
         ensure_unlocked(&env)?;
         owner.require_auth();
 
-        if let Some((to, token_id)) = nft_transfer(&env, &func, &args) {
-            guard_placement(&env, &target, token_id, &to)?;
-        }
+        guard_call(&env, &target, &func, &args)?;
 
         let state = bump_state(&env);
         extend_instance(&env);
@@ -186,15 +193,22 @@ impl CustomAccountInterface for HeybeAccount {
     type Error = AccountError;
 
     /// Path B (CAP-71). Accepts exactly one delegated signer, the current NFT
-    /// owner, and forwards the authorization to it.
+    /// owner, and forwards the authorization to it. The calls being
+    /// authorized go through the same guards as in `execute`.
     fn __check_auth(
         env: Env,
         _signature_payload: Hash<32>,
         _signatures: (),
-        _auth_contexts: Vec<Context>,
+        auth_contexts: Vec<Context>,
     ) -> Result<(), AccountError> {
         let owner = checked_owner(&env)?;
         ensure_unlocked(&env)?;
+
+        for context in auth_contexts.iter() {
+            if let Context::Contract(ContractContext { contract, fn_name, args }) = context {
+                guard_call(&env, &contract, &fn_name, &args)?;
+            }
+        }
 
         let delegates = env.custom_account().get_delegated_signers();
         if delegates.len() != 1 || delegates.get_unchecked(0) != owner {
@@ -277,6 +291,41 @@ fn try_owner_of(env: &Env, nft: &Address, token_id: u32) -> Option<Address> {
     ) {
         Ok(Ok(owner)) => Some(owner),
         _ => None,
+    }
+}
+
+/// Refuses the calls that would undo what the account promises: granting an
+/// allowance, or closing an ownership cycle.
+fn guard_call(env: &Env, target: &Address, func: &Symbol, args: &Vec<Val>) -> Result<(), AccountError> {
+    if grants_allowance(env, func, args) {
+        return Err(AccountError::AllowanceBlocked);
+    }
+    if let Some((to, token_id)) = nft_transfer(env, func, args) {
+        guard_placement(env, target, token_id, &to)?;
+    }
+    Ok(())
+}
+
+/// Whether `func(args)` gives someone else the right to move what the account
+/// holds. Covers the standard functions:
+/// - SEP-41 `approve(from, spender, amount: i128, live_until)`
+/// - SEP-50 `approve(approver, approved, token_id: u32, live_until)`
+/// - SEP-50 `approve_for_all(owner, operator, live_until)`
+///
+/// Setting the amount (SEP-41) or `live_until` (SEP-50) to zero revokes, and
+/// is allowed. A call by these names with any other shape counts as a grant.
+fn grants_allowance(env: &Env, func: &Symbol, args: &Vec<Val>) -> bool {
+    let u32_at = |i: u32| args.get(i).and_then(|v| u32::try_from_val(env, &v).ok());
+    let i128_at = |i: u32| args.get(i).and_then(|v| i128::try_from_val(env, &v).ok());
+
+    if *func == symbol_short!("approve") {
+        let revokes = args.len() == 4
+            && (i128_at(2) == Some(0) || (u32_at(2).is_some() && u32_at(3) == Some(0)));
+        !revokes
+    } else if *func == Symbol::new(env, "approve_for_all") {
+        !(args.len() == 3 && u32_at(2) == Some(0))
+    } else {
+        false
     }
 }
 

@@ -4,7 +4,7 @@ extern crate std;
 use crate::{AccountError, HeybeAccount, HeybeAccountClient, MAX_LOCK_LEDGERS};
 use heybe_test_nft::{HeybeTestNft, HeybeTestNftClient};
 use soroban_sdk::{
-    auth::{Context, CustomAccountInterface},
+    auth::{Context, ContractContext, CustomAccountInterface},
     contract, contracterror, contractimpl,
     crypto::Hash,
     symbol_short,
@@ -472,6 +472,208 @@ fn burned_nft_freezes_the_account() {
         .account
         .try_execute(&xlm_id, &symbol_short!("transfer"), &args)
         .is_err());
+}
+
+// ---------------------------------------------------------------------------
+// Allowances
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_seller_cannot_leave_an_allowance_behind() {
+    // The attack: approve yourself, sell the NFT, then empty the account with
+    // transfer_from, which needs neither the account nor its new owner.
+    let env = Env::default();
+    let seller = Address::generate(&env);
+    let buyer = Address::generate(&env);
+    let s = setup_with_owner(&env, &seller);
+    let (xlm_id, xlm_client, xlm_admin) = xlm(&env);
+    xlm_admin.mint(&s.account.address, &500);
+
+    env.mock_all_auths();
+    let args: Vec<Val> =
+        (s.account.address.clone(), seller.clone(), 500i128, 1_000u32).into_val(&env);
+    let res = s
+        .account
+        .try_execute(&xlm_id, &symbol_short!("approve"), &args);
+    assert_eq!(account_err(res), Some(AccountError::AllowanceBlocked));
+    assert_eq!(s.account.state(), 0);
+
+    s.nft.transfer(&seller, &buyer, &s.token_id);
+    assert!(xlm_client
+        .try_transfer_from(&seller, &s.account.address, &seller, &500)
+        .is_err());
+    assert_eq!(xlm_client.balance(&s.account.address), 500);
+}
+
+#[test]
+fn blocks_nft_approvals() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+
+    env.mock_all_auths();
+    let held = s.nft.mint(&s.account.address);
+    let me = s.account.address.clone();
+
+    let one: Vec<Val> = (me.clone(), ali.clone(), held, 1_000u32).into_val(&env);
+    let res = s
+        .account
+        .try_execute(&s.nft.address, &symbol_short!("approve"), &one);
+    assert_eq!(account_err(res), Some(AccountError::AllowanceBlocked));
+
+    let all: Vec<Val> = (me.clone(), ali.clone(), 1_000u32).into_val(&env);
+    let res = s
+        .account
+        .try_execute(&s.nft.address, &Symbol::new(&env, "approve_for_all"), &all);
+    assert_eq!(account_err(res), Some(AccountError::AllowanceBlocked));
+
+    assert_eq!(s.nft.get_approved(&held), None);
+    assert!(!s.nft.is_approved_for_all(&me, &ali));
+}
+
+#[test]
+fn revoking_an_allowance_is_allowed() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+    let (xlm_id, xlm_client, _) = xlm(&env);
+
+    // Granted outside the guard, only to have something to revoke.
+    env.mock_all_auths();
+    let me = s.account.address.clone();
+    let held = s.nft.mint(&me);
+    xlm_client.approve(&me, &ali, &10, &1_000);
+    s.nft.approve(&me, &ali, &held, &1_000);
+    s.nft.approve_for_all(&me, &ali, &1_000);
+
+    let approve = symbol_short!("approve");
+    s.account.execute(
+        &xlm_id,
+        &approve,
+        &(me.clone(), ali.clone(), 0i128, 0u32).into_val(&env),
+    );
+    s.account.execute(
+        &s.nft.address,
+        &approve,
+        &(me.clone(), ali.clone(), held, 0u32).into_val(&env),
+    );
+    s.account.execute(
+        &s.nft.address,
+        &Symbol::new(&env, "approve_for_all"),
+        &(me.clone(), ali.clone(), 0u32).into_val(&env),
+    );
+    assert_eq!(xlm_client.allowance(&me, &ali), 0);
+    assert_eq!(s.nft.get_approved(&held), None);
+    assert!(!s.nft.is_approved_for_all(&me, &ali));
+}
+
+#[test]
+fn an_approve_of_unknown_shape_counts_as_a_grant() {
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+    let (xlm_id, _, _) = xlm(&env);
+
+    env.mock_all_auths();
+    let me = s.account.address.clone();
+    let shapes: [Vec<Val>; 3] = [
+        Vec::new(&env),
+        (me.clone(), ali.clone(), 0i128).into_val(&env),
+        (me, ali, 0u64, 0u32).into_val(&env),
+    ];
+    for args in shapes {
+        let res = s
+            .account
+            .try_execute(&xlm_id, &symbol_short!("approve"), &args);
+        assert_eq!(account_err(res), Some(AccountError::AllowanceBlocked));
+    }
+}
+
+#[test]
+fn path_b_refuses_allowances_and_cycles() {
+    // The same guards on the CAP-71 path: the calls an auth entry covers
+    // arrive in __check_auth as contexts.
+    let env = Env::default();
+    let ali = Address::generate(&env);
+    let s = setup_with_owner(&env, &ali);
+    let (xlm_id, _, _) = xlm(&env);
+    env.mock_all_auths();
+    let me = s.account.address.clone();
+    let held = s.nft.mint(&me);
+    let held_account = account_for(&s, held);
+
+    let check = |contract: &Address, fn_name: Symbol, args: Vec<Val>| {
+        let harmless = Context::Contract(ContractContext {
+            contract: xlm_id.clone(),
+            fn_name: symbol_short!("transfer"),
+            args: transfer_args(&env, &me, &ali, 1),
+        });
+        let call = Context::Contract(ContractContext {
+            contract: contract.clone(),
+            fn_name,
+            args,
+        });
+        env.try_invoke_contract_check_auth::<AccountError>(
+            &me,
+            &BytesN::from_array(&env, &[7u8; 32]),
+            ().into_val(&env),
+            // Not first in the list: every context is checked.
+            &Vec::from_array(&env, [harmless, call]),
+        )
+    };
+
+    assert_eq!(
+        check(
+            &xlm_id,
+            symbol_short!("approve"),
+            (me.clone(), ali.clone(), 5i128, 1_000u32).into_val(&env),
+        ),
+        Err(Ok(AccountError::AllowanceBlocked))
+    );
+    assert_eq!(
+        check(
+            &s.nft.address,
+            symbol_short!("transfer"),
+            nft_transfer_args(&env, &me, &held_account.address, held),
+        ),
+        Err(Ok(AccountError::SelfTransferBlocked))
+    );
+}
+
+#[test]
+fn path_b_real_entry_cannot_approve() {
+    let env = Env::default();
+    let owner = env.register(ApproveAll, ());
+    let s = setup_with_owner(&env, &owner);
+    let (xlm_id, xlm_client, _) = xlm(&env);
+    let me = s.account.address.clone();
+    let spender = Address::generate(&env);
+
+    let entry = |func: &str, args: std::vec::Vec<ScVal>, nonce: i64| {
+        let mut e = path_b_entry(&env, &me, &xlm_id, core::slice::from_ref(&owner), nonce);
+        e.root_invocation.function = SorobanAuthorizedFunction::ContractFn(InvokeContractArgs {
+            contract_address: xlm_id.clone().into(),
+            function_name: StringM::try_from(func).unwrap().into(),
+            args: args.try_into().unwrap(),
+        });
+        e
+    };
+    let sc = |a: &Address| ScVal::Address(a.clone().into());
+    let amount = |n: i128| ScVal::I128(soroban_sdk::xdr::Int128Parts { hi: 0, lo: n as u64 });
+
+    // Same signer, same entry shape: a payment of 0 passes, an approval does not.
+    env.set_auths(&[entry("transfer", std::vec![sc(&me), sc(&spender), amount(0)], 1)]);
+    xlm_client.transfer(&me, &spender, &0);
+    assert_eq!(s.account.state(), 1);
+
+    env.set_auths(&[entry(
+        "approve",
+        std::vec![sc(&me), sc(&spender), amount(5), ScVal::U32(1_000)],
+        2,
+    )]);
+    assert!(xlm_client.try_approve(&me, &spender, &5, &1_000).is_err());
+    assert_eq!(xlm_client.allowance(&me, &spender), 0);
+    assert_eq!(s.account.state(), 1);
 }
 
 // ---------------------------------------------------------------------------
