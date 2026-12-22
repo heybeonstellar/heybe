@@ -1,0 +1,129 @@
+{
+  "flow": "sale",
+  "recordedAt": "2026-12-22T09:08:48.886Z",
+  "deployments": {
+    "network": "testnet",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "deployedAt": "2026-12-22T09:07:48Z",
+    "deployer": "GCQC256XBVYAQEFQTO7ZJRXRODXDZ3KBSELEDNZC7EZTXYPGHW4HQPIU",
+    "accountWasmHash": "572be6b2b42ac7316cb0a9cdc4f97f91599a6a460f381b1b9260a7f19994478f",
+    "registry": "CCJRLXG7AHOIG6EKBC6TB7SWGJ24SUH5FLMY7JLEEI2UBYXYF3D2J4VP",
+    "market": "CCZSGAFI6GHZ2UU56J2BBQFJBU2JQX6RJLGZ7HTG2JG7FG5QMH4MAMG5",
+    "testNft": "CA66QH7ANTX3DIUPILUQHT7VHIDZOZ3HGP3ASIWN6T3M5PMBZB4K52WY",
+    "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "stellar8004IdentityRegistry": "CDE3K4COIAGWNNJQQLL26SYI3KBJF5FUDHXG5FA6GYDJCG7T5V7FIWZH"
+  },
+  "context": {
+    "agentId": 326,
+    "account": "CCDEKHZ5SDS7YSUVI6Y7WPP44ITYMFQDVXDIK2DFS6TLGIOY4TNBAXGG",
+    "accountExplorer": "https://stellar.expert/explorer/testnet/contract/CCDEKHZ5SDS7YSUVI6Y7WPP44ITYMFQDVXDIK2DFS6TLGIOY4TNBAXGG",
+    "market": "CCZSGAFI6GHZ2UU56J2BBQFJBU2JQX6RJLGZ7HTG2JG7FG5QMH4MAMG5"
+  },
+  "steps": [
+    {
+      "step": "register_agent",
+      "claim": "Ali registers a test agent on stellar-8004 and receives agent NFT #326",
+      "hash": "ddb77dc0833b0fdbcfdab2e5cf35cc2fbd26e493422af117edb5e8dbb43664ae",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ddb77dc0833b0fdbcfdab2e5cf35cc2fbd26e493422af117edb5e8dbb43664ae"
+    },
+    {
+      "step": "create_account",
+      "claim": "Ali creates the agent's Heybe account",
+      "hash": "9ab65f801512908bc789fa09ebff864f42cb67847a59d82fca2386eca6c39314",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9ab65f801512908bc789fa09ebff864f42cb67847a59d82fca2386eca6c39314"
+    },
+    {
+      "step": "fund_account",
+      "claim": "Ali puts 10 XLM in it",
+      "hash": "eadcefe598e7a6da35bab0ea0906053e62691596ccc4204abc8be9b6f5296de1",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/eadcefe598e7a6da35bab0ea0906053e62691596ccc4204abc8be9b6f5296de1"
+    },
+    {
+      "step": "list",
+      "claim": "Ali lists the agent for 25 XLM. The NFT stays with him; the market only gets an approval",
+      "hash": "11729f63b8ae031a4ab814b8ebd8535d53c705260d438aa452d950f58d976264",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/11729f63b8ae031a4ab814b8ebd8535d53c705260d438aa452d950f58d976264"
+    },
+    {
+      "step": "no_escrow",
+      "claim": "The agent NFT still belongs to Ali",
+      "result": "GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J"
+    },
+    {
+      "step": "works_while_listed",
+      "claim": "While listed, the agent's account pays 1 XLM to Bob",
+      "hash": "a7e7fe288df64592580da149e113c06668faaeb5d4dd3b59e9ff241ee86d2de8",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/a7e7fe288df64592580da149e113c06668faaeb5d4dd3b59e9ff241ee86d2de8"
+    },
+    {
+      "step": "buyer_looks",
+      "claim": "Ayşe sees what she would get, and signs exactly that",
+      "result": "state 1, 9 XLM inside"
+    },
+    {
+      "step": "seller_empties_account",
+      "claim": "Before her transaction lands, Ali moves all 9 XLM out of the account",
+      "hash": "eaa958ad5bcc7ebdd48dbfad16bb0a7f66b7d4d90dffe96b038df9d73a724ba7",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/eaa958ad5bcc7ebdd48dbfad16bb0a7f66b7d4d90dffe96b038df9d73a724ba7"
+    },
+    {
+      "step": "sale_refused",
+      "claim": "Ayşe's purchase fails on chain: the account isn't what she signed for (StateChanged = #7). She pays only the network fee",
+      "hash": "0ae990e5658249698780858b59979be2818106ede5e372d72d463c36da632657",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/0ae990e5658249698780858b59979be2818106ede5e372d72d463c36da632657",
+      "result": "Error(Contract, #7)"
+    },
+    {
+      "step": "agent_unsold",
+      "claim": "The agent still belongs to Ali",
+      "result": "GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J"
+    },
+    {
+      "step": "allowance_refused",
+      "claim": "Ali tries to approve himself for the account's XLM, to collect it after the sale. The account refuses (AllowanceBlocked = #7)",
+      "result": "Error(Contract, #7)"
+    },
+    {
+      "step": "refund_account",
+      "claim": "Ali puts the 9 XLM back",
+      "hash": "6ef7f76aca2016105cb88261e71c6491a50aaf777d503828930352b09a419de6",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6ef7f76aca2016105cb88261e71c6491a50aaf777d503828930352b09a419de6"
+    },
+    {
+      "step": "buy",
+      "claim": "Ayşe looks again (state 2, 9 XLM) and buys: 25 XLM to Ali and the agent to her, in one transaction",
+      "hash": "7790cb409aff42eb16d7b4efa518bf99a24a5c2a4425519a497f6561d17dd647",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7790cb409aff42eb16d7b4efa518bf99a24a5c2a4425519a497f6561d17dd647"
+    },
+    {
+      "step": "owner_after_sale",
+      "claim": "The agent's account now answers to Ayşe",
+      "result": "GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH"
+    },
+    {
+      "step": "funds_after_sale",
+      "claim": "The money inside came with it",
+      "result": "9 XLM"
+    },
+    {
+      "step": "seller_rejected",
+      "claim": "Ali tries to pay himself from the account. The transaction fails on chain",
+      "hash": "6a78097e2e233bee41f70a5ee08f57e0a8c79f2d71e32452f05b4d85e488b7f8",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6a78097e2e233bee41f70a5ee08f57e0a8c79f2d71e32452f05b4d85e488b7f8",
+      "result": "failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH"
+    },
+    {
+      "step": "buyer_spends",
+      "claim": "Ayşe pays 2 XLM from the account she bought",
+      "hash": "f65fe24f70eca3bba015c3b4b4f589208e926c244415cd1a22f02a757d48fa9a",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f65fe24f70eca3bba015c3b4b4f589208e926c244415cd1a22f02a757d48fa9a"
+    },
+    {
+      "step": "buyer_binds_wallet",
+      "claim": "Ayşe makes the account the agent's wallet on stellar-8004",
+      "hash": "2bf15dba16d947305be2ae31095e395aa939502159aa3e7f8afbddfbbe3e80d4",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/2bf15dba16d947305be2ae31095e395aa939502159aa3e7f8afbddfbbe3e80d4"
+    }
+  ]
+}

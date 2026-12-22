@@ -6,79 +6,110 @@ Every claim below links to a public Stellar **testnet** transaction or to a read
 
 | Contract | Address |
 |---|---|
-| Heybe registry | [CC2LMCURMPZVZ3LS6D4VA7ZNA6XIRNMCCH36VHD4RQAA4QXDVV6BAEJO](https://stellar.expert/explorer/testnet/contract/CC2LMCURMPZVZ3LS6D4VA7ZNA6XIRNMCCH36VHD4RQAA4QXDVV6BAEJO) |
-| Heybe account wasm hash | `f1fa4218c86765c943a12fadb34b79341e02b7dd11019d30d732fe3704ccc086` |
-| Heybe test NFT (OpenZeppelin SEP-50) | [CBSZIFWGNPBX7T6VHQMDBCWONABEQWQWOAQTFFHGDF7SYNBHFETJWOP2](https://stellar.expert/explorer/testnet/contract/CBSZIFWGNPBX7T6VHQMDBCWONABEQWQWOAQTFFHGDF7SYNBHFETJWOP2) |
+| Heybe registry | [CCJRLXG7AHOIG6EKBC6TB7SWGJ24SUH5FLMY7JLEEI2UBYXYF3D2J4VP](https://stellar.expert/explorer/testnet/contract/CCJRLXG7AHOIG6EKBC6TB7SWGJ24SUH5FLMY7JLEEI2UBYXYF3D2J4VP) |
+| Heybe account wasm hash | `572be6b2b42ac7316cb0a9cdc4f97f91599a6a460f381b1b9260a7f19994478f` |
+| Heybe market (reference, prices in XLM) | [CCZSGAFI6GHZ2UU56J2BBQFJBU2JQX6RJLGZ7HTG2JG7FG5QMH4MAMG5](https://stellar.expert/explorer/testnet/contract/CCZSGAFI6GHZ2UU56J2BBQFJBU2JQX6RJLGZ7HTG2JG7FG5QMH4MAMG5) |
+| Heybe test NFT (OpenZeppelin SEP-50) | [CA66QH7ANTX3DIUPILUQHT7VHIDZOZ3HGP3ASIWN6T3M5PMBZB4K52WY](https://stellar.expert/explorer/testnet/contract/CA66QH7ANTX3DIUPILUQHT7VHIDZOZ3HGP3ASIWN6T3M5PMBZB4K52WY) |
 | XLM (Stellar Asset Contract) | [CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
 | stellar-8004 identity registry (third party, unchanged) | [CDE3K4COIAGWNNJQQLL26SYI3KBJF5FUDHXG5FA6GYDJCG7T5V7FIWZH](https://stellar.expert/explorer/testnet/contract/CDE3K4COIAGWNNJQQLL26SYI3KBJF5FUDHXG5FA6GYDJCG7T5V7FIWZH) |
 
 ## Core flow: control follows the NFT
 
-Recorded 2026-12-21 20:12 UTC with `npm run flows`.
+Recorded 2026-12-22 09:10 UTC with `npm run flows`.
 
-Heybe account: [CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO](https://stellar.expert/explorer/testnet/contract/CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO) · bound to test NFT #0 · Ali `GBXB24…7E3A4J`, Ayşe `GB4OK2…WXOFGH`, Bob `GAWOA5…Z5TA7I`
+Heybe account: [CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS](https://stellar.expert/explorer/testnet/contract/CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS) · bound to test NFT #0 · Ali `GBXB24…7E3A4J`, Ayşe `GB4OK2…WXOFGH`, Bob `GAWOA5…Z5TA7I`
 
 | # | Step | Claim | Proof |
 |---|---|---|---|
-| 1 | `mint` | Ali mints test NFT #0 | [tx 9c484da3](https://stellar.expert/explorer/testnet/tx/9c484da3787232f8e3e1a4fa367de74b5b33863772e1f73d460eeb3156baf47c) |
-| 2 | `account_of` | The registry returns the account address before the account exists | `CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO` |
-| 3 | `fund_before_deploy` | Ali sends 20 XLM to the account address before the account contract exists | [tx a4c0542a](https://stellar.expert/explorer/testnet/tx/a4c0542aa5741ab58eef9ea8f44784c4c14945fbf75530872f5ad7d98b7be31c) |
-| 4 | `create_account` | Bob, who does not own the NFT, deploys the account. Creating grants no control | [tx 2874bce1](https://stellar.expert/explorer/testnet/tx/2874bce136fdf77a4e310b1a82e0b050c37526daea2ced72e943b4a37b2aefd9) |
+| 1 | `mint` | Ali mints test NFT #0 | [tx 4bed4eec](https://stellar.expert/explorer/testnet/tx/4bed4eec5f5e9722fda9465bb90207a1c2acca9f0a6d903cab0fe7051d0104f1) |
+| 2 | `account_of` | The registry returns the account address before the account exists | `CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS` |
+| 3 | `fund_before_deploy` | Ali sends 20 XLM to the account address before the account contract exists | [tx 58cc0876](https://stellar.expert/explorer/testnet/tx/58cc0876063eb6d77224343d01ad685ebc751e6098da8a18257e9820060346b8) |
+| 4 | `create_account` | Bob, who does not own the NFT, deploys the account. Creating grants no control | [tx 2e21adc9](https://stellar.expert/explorer/testnet/tx/2e21adc9a0d6ad1989937af278bc2c0339481da737b7d0ecef144b62e77b8791) |
 | 5 | `balance_after_deploy` | The 20 XLM sent before deployment are in the deployed account | `20 XLM` |
-| 6 | `path_a_owner_pays` | Ali (NFT owner) pays 5 XLM from the account with execute | [tx 679edecc](https://stellar.expert/explorer/testnet/tx/679edecc2fbe2ae623f4a0fbb47a4e1432c6e9a6894bc32f0a25676bb479d79d) |
-| 7 | `path_a_stranger_rejected` | Bob signs and submits execute himself. The transaction fails on chain: the account requires the owner's signature | [tx 73378faa](https://stellar.expert/explorer/testnet/tx/73378faa433e1e9ba6e515c88ce8e8c4f7492fd77d9e61dc1607547e4236ae4c) → `failed as expected; required signer: GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J` |
-| 8 | `nft_transfer` | Ali transfers the NFT to Ayşe. No Heybe transaction is involved | [tx 2107674c](https://stellar.expert/explorer/testnet/tx/2107674c53861523ed2a371bbe8cc85f6e4d27ed04f0a4ca3e1bbacb85aa41bb) |
+| 6 | `path_a_owner_pays` | Ali (NFT owner) pays 5 XLM from the account with execute | [tx 8ae8fd14](https://stellar.expert/explorer/testnet/tx/8ae8fd14764f53dca17e45aa6b01b669d1061afe522964a6c8e9faf2d79fce99) |
+| 7 | `path_a_stranger_rejected` | Bob signs and submits execute himself. The transaction fails on chain: the account requires the owner's signature | [tx dc01d13e](https://stellar.expert/explorer/testnet/tx/dc01d13ea036196c0e5c805650a110df0dc5d260f09b26bd126f358ad04d472b) → `failed as expected; required signer: GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J` |
+| 8 | `nft_transfer` | Ali transfers the NFT to Ayşe. No Heybe transaction is involved | [tx 7d90fb6e](https://stellar.expert/explorer/testnet/tx/7d90fb6e367721a56836d30fb4b6f2557640afcc2dcc9c8db88fae007b3cc1a2) |
 | 9 | `owner_after_transfer` | The account now reports Ayşe as its owner | `GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
-| 10 | `path_a_old_owner_rejected` | Ali, the previous owner, signs execute. The transaction fails on chain: the account now requires Ayşe | [tx e520b78e](https://stellar.expert/explorer/testnet/tx/e520b78ec60edcf2bbe24924ed55d316f668a76a7f4551b2e0bcff756f64433d) → `failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
-| 11 | `path_a_new_owner_pays` | Ayşe (new owner) pays 5 XLM from the same account address | [tx 0abd87e1](https://stellar.expert/explorer/testnet/tx/0abd87e141b5acdb9c6f7ee26250816acffb2e048e9dd27b951f9749e027c0c8) |
-| 12 | `path_b_delegated` | CAP-71: xlm.transfer(from = account) is authorized by the account's __check_auth. Ayşe's G key signs as the delegate; Bob only submits | [tx 3f00ff77](https://stellar.expert/explorer/testnet/tx/3f00ff77436dceadc437ea49e5bfdff0efd436fca8570f82691245bcb8390745) |
+| 10 | `path_a_old_owner_rejected` | Ali, the previous owner, signs execute. The transaction fails on chain: the account now requires Ayşe | [tx 4e673946](https://stellar.expert/explorer/testnet/tx/4e673946a0fca3634ec18dc6a421bde3b7ab7e1d9f6071c24d61c27ad68a8a69) → `failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
+| 11 | `path_a_new_owner_pays` | Ayşe (new owner) pays 5 XLM from the same account address | [tx 03d003be](https://stellar.expert/explorer/testnet/tx/03d003be07ced0b4e05657566ebd557af2b359cf8ae9dc2e1af7c177c51b550c) |
+| 12 | `path_b_delegated` | CAP-71: xlm.transfer(from = account) is authorized by the account's __check_auth. Ayşe's G key signs as the delegate; Bob only submits | [tx eb8378db](https://stellar.expert/explorer/testnet/tx/eb8378dbf1870e575b08080e7b23bc7f4a33eb0644f460a6e7d4c0c0ca14e269) |
 | 13 | `path_b_old_owner_rejected` | CAP-71 with Ali (previous owner) as the delegate is rejected | `Error(Auth, InvalidAction)` |
 | 14 | `guard_self_transfer` | Sending the bound NFT into its own account through execute is blocked (SelfTransferBlocked = #3) | `Error(Contract, #3)` |
-| 15 | `mint_into_account` | Through execute, the account mints test NFT #1 into itself | [tx 7a8f957f](https://stellar.expert/explorer/testnet/tx/7a8f957ffdf182522847b90353aedaa3f44fa01f1d1945b45d46f10919aec06b) |
-| 16 | `create_held_account` | NFT #1, held inside the account, gets an account of its own | [tx b02d89fb](https://stellar.expert/explorer/testnet/tx/b02d89fb6499fe07943f3f62a9d0aeaa3783a7ab33cedfa3cdb183bde695c0e5) |
+| 15 | `mint_into_account` | Through execute, the account mints test NFT #1 into itself | [tx 43ac3818](https://stellar.expert/explorer/testnet/tx/43ac38185641174f41e23ecbf7a24da51e4bc16548685bb3f26bc0d20394f096) |
+| 16 | `create_held_account` | NFT #1, held inside the account, gets an account of its own | [tx eaa8838c](https://stellar.expert/explorer/testnet/tx/eaa8838cee0219767f348b01e4cccb9b8ca20c1564cde2f256e14faccb78a6ef) |
 | 17 | `guard_held_into_own_account` | Sending NFT #1 from the account into NFT #1's own account is blocked (SelfTransferBlocked = #3) | `Error(Contract, #3)` |
-| 18 | `mint_into_nested_account` | Ayşe, through both accounts, mints test NFT #2 into NFT #1's account | [tx 86c52ff1](https://stellar.expert/explorer/testnet/tx/86c52ff1325a2253e3334bbe97fb29c558d794668285331517968e9863c079ee) |
-| 19 | `create_nested_account` | NFT #2 gets an account of its own | [tx 257720b6](https://stellar.expert/explorer/testnet/tx/257720b6141f3d5ebcbdddc1b865a8fe7a9d962faf86ea35e57f39de4091f4bb) |
+| 18 | `mint_into_nested_account` | Ayşe, through both accounts, mints test NFT #2 into NFT #1's account | [tx 81c01beb](https://stellar.expert/explorer/testnet/tx/81c01beba33cb25cea6e339412577f94960467052f465d5b3776f8b44c10a519) |
+| 19 | `create_nested_account` | NFT #2 gets an account of its own | [tx 9835721a](https://stellar.expert/explorer/testnet/tx/9835721a40e04948c1684fda99c7514b987230554ed59af13c2ab944937e018c) |
 | 20 | `guard_cycle` | Sending NFT #1 into NFT #2's account would make the two accounts own each other; execute blocks it (CycleBlocked = #6) | `Error(Contract, #6)` |
-| 21 | `lock` | Ayşe locks the account until ledger 6372082 (about 2 minutes), as a seller would during a sale | [tx a69f80df](https://stellar.expert/explorer/testnet/tx/a69f80df7b982961b2a0a8ab9d409c303fbe5d437a83561a5f45304cb7fba759) |
-| 22 | `locked_rejected` | While locked, even the owner cannot spend (Locked = #1) | `Error(Contract, #1)` |
-| 23 | `state_counter` | state() counts every execute, successful __check_auth and lock | `6` |
-| 24 | `final_balance` | Account balance after the flow (20 - 5 - 5 - 2) | `8 XLM` |
+| 21 | `guard_allowance` | Even the owner cannot approve a spender for the account's XLM through execute (AllowanceBlocked = #7) | `Error(Contract, #7)` |
+| 22 | `guard_allowance_path_b` | The same approval signed through CAP-71 is rejected too | `Error(Auth, InvalidAction)` |
+| 23 | `lock` | Ayşe locks the account until ledger 6381413 (about 2 minutes), as a seller would during a sale | [tx 40e9966e](https://stellar.expert/explorer/testnet/tx/40e9966e7457c1ad5e978ab5d56b11e6fc80b2475efb62a5231a219744958979) |
+| 24 | `locked_rejected` | While locked, even the owner cannot spend (Locked = #1) | `Error(Contract, #1)` |
+| 25 | `state_counter` | state() counts every execute, successful __check_auth and lock | `6` |
+| 26 | `final_balance` | Account balance after the flow (20 - 5 - 5 - 2) | `8 XLM` |
 
 ## stellar-8004 flow: an agent NFT with its own wallet
 
-Recorded 2026-12-21 20:13 UTC with `npm run flow:8004`.
+Recorded 2026-12-22 09:10 UTC with `npm run flow:8004`.
 
-Heybe account: [CCP5EQG3BMWLRQE6UFVLJVRJFAVOU7GFYHFUES3T4GGFA366N3CGBHA4](https://stellar.expert/explorer/testnet/contract/CCP5EQG3BMWLRQE6UFVLJVRJFAVOU7GFYHFUES3T4GGFA366N3CGBHA4) · bound to stellar-8004 agent #325
+Heybe account: [CB77MCZTNBKZX2IEQ5TCYRTDNK6I5AUYQPVPTB4MMMIJWQDYCV6A23YU](https://stellar.expert/explorer/testnet/contract/CB77MCZTNBKZX2IEQ5TCYRTDNK6I5AUYQPVPTB4MMMIJWQDYCV6A23YU) · bound to stellar-8004 agent #327
 
 | # | Step | Claim | Proof |
 |---|---|---|---|
-| 1 | `register_agent` | Ali registers a test agent on stellar-8004 and receives agent NFT #325 | [tx df8550e4](https://stellar.expert/explorer/testnet/tx/df8550e4b3776cda70e31fdc5f0ee614a732092e3e33da254096e2824b1b2e18) |
-| 2 | `create_account` | Ali creates the Heybe account for the agent NFT | [tx e383225c](https://stellar.expert/explorer/testnet/tx/e383225c6e3ef9564fcc9efc6e54a455f63b9e2055bb7edc4eabd7ec85019392) |
-| 3 | `fund_account` | Ali funds the agent's account with 10 XLM | [tx abc6f772](https://stellar.expert/explorer/testnet/tx/abc6f77214d9df1b148e6d207e93e5d7eeac0741fc86334886f5fdd41f4f07ea) |
-| 4 | `bind_agent_wallet` | Through execute, Ali calls set_agent_wallet(Ali, agent, account). The account authorizes as new_wallet | [tx 53420a3b](https://stellar.expert/explorer/testnet/tx/53420a3bc4a53d1cf57ff57a9ce610cfbe4bd4bac82a526264bfb2674259e715) |
-| 5 | `agent_wallet_is_account` | stellar-8004 now reports the Heybe account as the agent wallet | `CCP5EQG3BMWLRQE6UFVLJVRJFAVOU7GFYHFUES3T4GGFA366N3CGBHA4` |
-| 6 | `transfer_agent` | Ali transfers the agent NFT to Ayşe | [tx faa09c12](https://stellar.expert/explorer/testnet/tx/faa09c12b1f0b37d4084fb76479470a8662997ec0c0cc6ca01fb8e16b0c3f227) |
+| 1 | `register_agent` | Ali registers a test agent on stellar-8004 and receives agent NFT #327 | [tx e9c84d59](https://stellar.expert/explorer/testnet/tx/e9c84d597c3b188cdfe28e83acab1a4d2d43f47e2fdc7fdbbed6cc60dd24b492) |
+| 2 | `create_account` | Ali creates the Heybe account for the agent NFT | [tx 361ef95e](https://stellar.expert/explorer/testnet/tx/361ef95e36e2fe4e530e912b07d80e780f70b2209cf8edb2c28429e902d8ad0d) |
+| 3 | `fund_account` | Ali funds the agent's account with 10 XLM | [tx 2d2c3d2d](https://stellar.expert/explorer/testnet/tx/2d2c3d2dd1b0858a99257991a17e1a3076e443409855c4af01e7fbdac6091bde) |
+| 4 | `bind_agent_wallet` | Through execute, Ali calls set_agent_wallet(Ali, agent, account). The account authorizes as new_wallet | [tx b5432144](https://stellar.expert/explorer/testnet/tx/b54321442ec9dd571cc644b147ed5354d722621193cfb642c1f21aa771d810ee) |
+| 5 | `agent_wallet_is_account` | stellar-8004 now reports the Heybe account as the agent wallet | `CB77MCZTNBKZX2IEQ5TCYRTDNK6I5AUYQPVPTB4MMMIJWQDYCV6A23YU` |
+| 6 | `transfer_agent` | Ali transfers the agent NFT to Ayşe | [tx 0e8eb030](https://stellar.expert/explorer/testnet/tx/0e8eb03050b6ded688f2a1eee9ee0c9cf7113600d17ad88fa4a72f51f346c46d) |
 | 7 | `registry_clears_wallet` | As designed, stellar-8004 clears agentWallet on transfer | `none` |
 | 8 | `account_follows_agent` | The Heybe account now reports Ayşe as owner. Its funds stayed with the agent | `GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
-| 9 | `new_owner_spends` | Ayşe pays 3 XLM from the agent's account | [tx c9fa7796](https://stellar.expert/explorer/testnet/tx/c9fa7796e7225fe9275ca12a1a7a81a6529e1c2c1b011de685fbe38fda28c412) |
-| 10 | `rebind_agent_wallet` | Ayşe re-binds the same account as the agent wallet in one call | [tx d37dc633](https://stellar.expert/explorer/testnet/tx/d37dc633acfa74ff6035b20c8101a425f0ec46177287ffbbce0732ef4f297793) |
-| 11 | `agent_wallet_rebound` | stellar-8004 reports the same Heybe account again | `CCP5EQG3BMWLRQE6UFVLJVRJFAVOU7GFYHFUES3T4GGFA366N3CGBHA4` |
-| 12 | `previous_owner_rejected` | Ali signs execute on the agent's account. The transaction fails on chain | [tx 27e2cc04](https://stellar.expert/explorer/testnet/tx/27e2cc04066f5f540bbe47c22a62ce540ffd4bb6a890d99acdce13f0595515f4) → `failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
+| 9 | `new_owner_spends` | Ayşe pays 3 XLM from the agent's account | [tx 1e3082c5](https://stellar.expert/explorer/testnet/tx/1e3082c5ca77c0e7db2ba9fd24d8a05a86c2d7706b72f1f6e8d588cd04b2f983) |
+| 10 | `rebind_agent_wallet` | Ayşe re-binds the same account as the agent wallet in one call | [tx 502fe929](https://stellar.expert/explorer/testnet/tx/502fe9291f4a087212eacb6377125becca046b5147107d9bd67b34b9b262d3a7) |
+| 11 | `agent_wallet_rebound` | stellar-8004 reports the same Heybe account again | `CB77MCZTNBKZX2IEQ5TCYRTDNK6I5AUYQPVPTB4MMMIJWQDYCV6A23YU` |
+| 12 | `previous_owner_rejected` | Ali signs execute on the agent's account. The transaction fails on chain | [tx 90898455](https://stellar.expert/explorer/testnet/tx/9089845522e20d430f7732ae0c555885c5fea59fa501f4bec98ef45585ffea45) → `failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
 | 13 | `final_balance` | Agent account balance (10 - 3) | `7 XLM` |
+
+## Sale flow: an agent sold together with its money
+
+Recorded 2026-12-22 09:08 UTC with `npm run flow:sale`.
+
+Heybe account: [CCDEKHZ5SDS7YSUVI6Y7WPP44ITYMFQDVXDIK2DFS6TLGIOY4TNBAXGG](https://stellar.expert/explorer/testnet/contract/CCDEKHZ5SDS7YSUVI6Y7WPP44ITYMFQDVXDIK2DFS6TLGIOY4TNBAXGG) · bound to stellar-8004 agent #326
+
+| # | Step | Claim | Proof |
+|---|---|---|---|
+| 1 | `register_agent` | Ali registers a test agent on stellar-8004 and receives agent NFT #326 | [tx ddb77dc0](https://stellar.expert/explorer/testnet/tx/ddb77dc0833b0fdbcfdab2e5cf35cc2fbd26e493422af117edb5e8dbb43664ae) |
+| 2 | `create_account` | Ali creates the agent's Heybe account | [tx 9ab65f80](https://stellar.expert/explorer/testnet/tx/9ab65f801512908bc789fa09ebff864f42cb67847a59d82fca2386eca6c39314) |
+| 3 | `fund_account` | Ali puts 10 XLM in it | [tx eadcefe5](https://stellar.expert/explorer/testnet/tx/eadcefe598e7a6da35bab0ea0906053e62691596ccc4204abc8be9b6f5296de1) |
+| 4 | `list` | Ali lists the agent for 25 XLM. The NFT stays with him; the market only gets an approval | [tx 11729f63](https://stellar.expert/explorer/testnet/tx/11729f63b8ae031a4ab814b8ebd8535d53c705260d438aa452d950f58d976264) |
+| 5 | `no_escrow` | The agent NFT still belongs to Ali | `GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J` |
+| 6 | `works_while_listed` | While listed, the agent's account pays 1 XLM to Bob | [tx a7e7fe28](https://stellar.expert/explorer/testnet/tx/a7e7fe288df64592580da149e113c06668faaeb5d4dd3b59e9ff241ee86d2de8) |
+| 7 | `buyer_looks` | Ayşe sees what she would get, and signs exactly that | `state 1, 9 XLM inside` |
+| 8 | `seller_empties_account` | Before her transaction lands, Ali moves all 9 XLM out of the account | [tx eaa958ad](https://stellar.expert/explorer/testnet/tx/eaa958ad5bcc7ebdd48dbfad16bb0a7f66b7d4d90dffe96b038df9d73a724ba7) |
+| 9 | `sale_refused` | Ayşe's purchase fails on chain: the account isn't what she signed for (StateChanged = #7). She pays only the network fee | [tx 0ae990e5](https://stellar.expert/explorer/testnet/tx/0ae990e5658249698780858b59979be2818106ede5e372d72d463c36da632657) → `Error(Contract, #7)` |
+| 10 | `agent_unsold` | The agent still belongs to Ali | `GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J` |
+| 11 | `allowance_refused` | Ali tries to approve himself for the account's XLM, to collect it after the sale. The account refuses (AllowanceBlocked = #7) | `Error(Contract, #7)` |
+| 12 | `refund_account` | Ali puts the 9 XLM back | [tx 6ef7f76a](https://stellar.expert/explorer/testnet/tx/6ef7f76aca2016105cb88261e71c6491a50aaf777d503828930352b09a419de6) |
+| 13 | `buy` | Ayşe looks again (state 2, 9 XLM) and buys: 25 XLM to Ali and the agent to her, in one transaction | [tx 7790cb40](https://stellar.expert/explorer/testnet/tx/7790cb409aff42eb16d7b4efa518bf99a24a5c2a4425519a497f6561d17dd647) |
+| 14 | `owner_after_sale` | The agent's account now answers to Ayşe | `GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
+| 15 | `funds_after_sale` | The money inside came with it | `9 XLM` |
+| 16 | `seller_rejected` | Ali tries to pay himself from the account. The transaction fails on chain | [tx 6a78097e](https://stellar.expert/explorer/testnet/tx/6a78097e2e233bee41f70a5ee08f57e0a8c79f2d71e32452f05b4d85e488b7f8) → `failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH` |
+| 17 | `buyer_spends` | Ayşe pays 2 XLM from the account she bought | [tx f65fe24f](https://stellar.expert/explorer/testnet/tx/f65fe24f70eca3bba015c3b4b4f589208e926c244415cd1a22f02a757d48fa9a) |
+| 18 | `buyer_binds_wallet` | Ayşe makes the account the agent's wallet on stellar-8004 | [tx 2bf15dba](https://stellar.expert/explorer/testnet/tx/2bf15dba16d947305be2ae31095e395aa939502159aa3e7f8afbddfbbe3e80d4) |
 
 ## Contract tests
 
-26 tests run in CI (`.github/workflows/ci.yml`) and locally:
+59 tests run in CI (`.github/workflows/ci.yml`) and locally:
 
 ```bash
 cd contracts && stellar contract build && cargo test
 ```
 
-- `heybe-account` (19): Path A payments, control moving with the NFT, strangers and previous owners rejected, other NFTs held and sent, self-transfer and self-ownership guards, burned NFT, lock rules, and Path B with real CAP-71 auth entries (`set_auths`): owner delegate accepted, non-owner, extra and missing delegates rejected, delegation follows the NFT, lock respected.
+- `heybe-account` (31): Path A payments, control moving with the NFT, strangers and previous owners rejected, other NFTs held and sent, self-transfer and ownership-cycle guards, allowances refused on both paths and revoking allowed, burned NFT, lock rules, and Path B with real CAP-71 auth entries (`set_auths`): owner delegate accepted, non-owner, extra and missing delegates rejected, delegation follows the NFT, lock respected.
+- `heybe-market` (21): a sale with exact signatures, and the sales that must not happen: account emptied, emptied and refilled, or locked after the buyer looked, relisted, price raised, balance clawed back, NFT moved away and back, listing expired or cancelled, buyer short of money.
 - `heybe-registry` (7): deterministic addresses, permissionless single creation, `created` event, funds sent before deployment, end-to-end flow and Path B against the compiled account wasm.
 
 ## Not yet covered
 
-- Freighter signing a CAP-71 delegate entry in the browser. Path B is proven with a G key in scripts; the wallet path is tested with the web demo.
+- Freighter signing a CAP-71 delegate entry in the browser. Path B is proven with a G key in scripts; the web app uses Path A.
 - Passkey (`C...`) owners on testnet. Tests cover contract owners, which use the same host path.

@@ -1,22 +1,23 @@
 {
   "flow": "core",
-  "recordedAt": "2026-12-21T20:12:33.780Z",
+  "recordedAt": "2026-12-22T09:10:17.476Z",
   "deployments": {
     "network": "testnet",
     "rpcUrl": "https://soroban-testnet.stellar.org",
     "networkPassphrase": "Test SDF Network ; September 2015",
-    "deployedAt": "2026-12-21T20:10:59Z",
+    "deployedAt": "2026-12-22T09:07:48Z",
     "deployer": "GCQC256XBVYAQEFQTO7ZJRXRODXDZ3KBSELEDNZC7EZTXYPGHW4HQPIU",
-    "accountWasmHash": "f1fa4218c86765c943a12fadb34b79341e02b7dd11019d30d732fe3704ccc086",
-    "registry": "CC2LMCURMPZVZ3LS6D4VA7ZNA6XIRNMCCH36VHD4RQAA4QXDVV6BAEJO",
-    "testNft": "CBSZIFWGNPBX7T6VHQMDBCWONABEQWQWOAQTFFHGDF7SYNBHFETJWOP2",
+    "accountWasmHash": "572be6b2b42ac7316cb0a9cdc4f97f91599a6a460f381b1b9260a7f19994478f",
+    "registry": "CCJRLXG7AHOIG6EKBC6TB7SWGJ24SUH5FLMY7JLEEI2UBYXYF3D2J4VP",
+    "market": "CCZSGAFI6GHZ2UU56J2BBQFJBU2JQX6RJLGZ7HTG2JG7FG5QMH4MAMG5",
+    "testNft": "CA66QH7ANTX3DIUPILUQHT7VHIDZOZ3HGP3ASIWN6T3M5PMBZB4K52WY",
     "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
     "stellar8004IdentityRegistry": "CDE3K4COIAGWNNJQQLL26SYI3KBJF5FUDHXG5FA6GYDJCG7T5V7FIWZH"
   },
   "context": {
     "tokenId": 0,
-    "account": "CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO",
-    "accountExplorer": "https://stellar.expert/explorer/testnet/contract/CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO",
+    "account": "CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS",
+    "accountExplorer": "https://stellar.expert/explorer/testnet/contract/CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS",
     "ali": "GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J",
     "ayse": "GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH",
     "bob": "GAWOA5LRDZLDKFX4C2NFVTE232IA37RI2J2IODWTLIE2NFYUB4Z5TA7I"
@@ -25,25 +26,25 @@
     {
       "step": "mint",
       "claim": "Ali mints test NFT #0",
-      "hash": "9c484da3787232f8e3e1a4fa367de74b5b33863772e1f73d460eeb3156baf47c",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/9c484da3787232f8e3e1a4fa367de74b5b33863772e1f73d460eeb3156baf47c"
+      "hash": "4bed4eec5f5e9722fda9465bb90207a1c2acca9f0a6d903cab0fe7051d0104f1",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4bed4eec5f5e9722fda9465bb90207a1c2acca9f0a6d903cab0fe7051d0104f1"
     },
     {
       "step": "account_of",
       "claim": "The registry returns the account address before the account exists",
-      "result": "CC7LY7EZLLM4GDQ3LMZCFZKFVVKN5YUJGU3EKX5QHMJMRC4GNLSDHOSO"
+      "result": "CDT7FCQX7NSDA7CTYH57WCRVBCUQSRGDSN4GN6H3VP7QMEKAA23RABUS"
     },
     {
       "step": "fund_before_deploy",
       "claim": "Ali sends 20 XLM to the account address before the account contract exists",
-      "hash": "a4c0542aa5741ab58eef9ea8f44784c4c14945fbf75530872f5ad7d98b7be31c",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/a4c0542aa5741ab58eef9ea8f44784c4c14945fbf75530872f5ad7d98b7be31c"
+      "hash": "58cc0876063eb6d77224343d01ad685ebc751e6098da8a18257e9820060346b8",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/58cc0876063eb6d77224343d01ad685ebc751e6098da8a18257e9820060346b8"
     },
     {
       "step": "create_account",
       "claim": "Bob, who does not own the NFT, deploys the account. Creating grants no control",
-      "hash": "2874bce136fdf77a4e310b1a82e0b050c37526daea2ced72e943b4a37b2aefd9",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/2874bce136fdf77a4e310b1a82e0b050c37526daea2ced72e943b4a37b2aefd9"
+      "hash": "2e21adc9a0d6ad1989937af278bc2c0339481da737b7d0ecef144b62e77b8791",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/2e21adc9a0d6ad1989937af278bc2c0339481da737b7d0ecef144b62e77b8791"
     },
     {
       "step": "balance_after_deploy",
@@ -53,21 +54,21 @@
     {
       "step": "path_a_owner_pays",
       "claim": "Ali (NFT owner) pays 5 XLM from the account with execute",
-      "hash": "679edecc2fbe2ae623f4a0fbb47a4e1432c6e9a6894bc32f0a25676bb479d79d",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/679edecc2fbe2ae623f4a0fbb47a4e1432c6e9a6894bc32f0a25676bb479d79d"
+      "hash": "8ae8fd14764f53dca17e45aa6b01b669d1061afe522964a6c8e9faf2d79fce99",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8ae8fd14764f53dca17e45aa6b01b669d1061afe522964a6c8e9faf2d79fce99"
     },
     {
       "step": "path_a_stranger_rejected",
       "claim": "Bob signs and submits execute himself. The transaction fails on chain: the account requires the owner's signature",
-      "hash": "73378faa433e1e9ba6e515c88ce8e8c4f7492fd77d9e61dc1607547e4236ae4c",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/73378faa433e1e9ba6e515c88ce8e8c4f7492fd77d9e61dc1607547e4236ae4c",
+      "hash": "dc01d13ea036196c0e5c805650a110df0dc5d260f09b26bd126f358ad04d472b",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/dc01d13ea036196c0e5c805650a110df0dc5d260f09b26bd126f358ad04d472b",
       "result": "failed as expected; required signer: GBXB24ODZEP2UPCUQKSNE2IFEUGX6XJ3MWYYSSLNQPLQXEEBNG7E3A4J"
     },
     {
       "step": "nft_transfer",
       "claim": "Ali transfers the NFT to Ayşe. No Heybe transaction is involved",
-      "hash": "2107674c53861523ed2a371bbe8cc85f6e4d27ed04f0a4ca3e1bbacb85aa41bb",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/2107674c53861523ed2a371bbe8cc85f6e4d27ed04f0a4ca3e1bbacb85aa41bb"
+      "hash": "7d90fb6e367721a56836d30fb4b6f2557640afcc2dcc9c8db88fae007b3cc1a2",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7d90fb6e367721a56836d30fb4b6f2557640afcc2dcc9c8db88fae007b3cc1a2"
     },
     {
       "step": "owner_after_transfer",
@@ -77,21 +78,21 @@
     {
       "step": "path_a_old_owner_rejected",
       "claim": "Ali, the previous owner, signs execute. The transaction fails on chain: the account now requires Ayşe",
-      "hash": "e520b78ec60edcf2bbe24924ed55d316f668a76a7f4551b2e0bcff756f64433d",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/e520b78ec60edcf2bbe24924ed55d316f668a76a7f4551b2e0bcff756f64433d",
+      "hash": "4e673946a0fca3634ec18dc6a421bde3b7ab7e1d9f6071c24d61c27ad68a8a69",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4e673946a0fca3634ec18dc6a421bde3b7ab7e1d9f6071c24d61c27ad68a8a69",
       "result": "failed as expected; required signer: GB4OK2UJHOIYHEKZCDKLTTXWHBH3TPTZ7HGDVS3GNOH2DNM3ONWXOFGH"
     },
     {
       "step": "path_a_new_owner_pays",
       "claim": "Ayşe (new owner) pays 5 XLM from the same account address",
-      "hash": "0abd87e141b5acdb9c6f7ee26250816acffb2e048e9dd27b951f9749e027c0c8",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/0abd87e141b5acdb9c6f7ee26250816acffb2e048e9dd27b951f9749e027c0c8"
+      "hash": "03d003be07ced0b4e05657566ebd557af2b359cf8ae9dc2e1af7c177c51b550c",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/03d003be07ced0b4e05657566ebd557af2b359cf8ae9dc2e1af7c177c51b550c"
     },
     {
       "step": "path_b_delegated",
       "claim": "CAP-71: xlm.transfer(from = account) is authorized by the account's __check_auth. Ayşe's G key signs as the delegate; Bob only submits",
-      "hash": "3f00ff77436dceadc437ea49e5bfdff0efd436fca8570f82691245bcb8390745",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/3f00ff77436dceadc437ea49e5bfdff0efd436fca8570f82691245bcb8390745"
+      "hash": "eb8378dbf1870e575b08080e7b23bc7f4a33eb0644f460a6e7d4c0c0ca14e269",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/eb8378dbf1870e575b08080e7b23bc7f4a33eb0644f460a6e7d4c0c0ca14e269"
     },
     {
       "step": "path_b_old_owner_rejected",
@@ -106,14 +107,14 @@
     {
       "step": "mint_into_account",
       "claim": "Through execute, the account mints test NFT #1 into itself",
-      "hash": "7a8f957ffdf182522847b90353aedaa3f44fa01f1d1945b45d46f10919aec06b",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/7a8f957ffdf182522847b90353aedaa3f44fa01f1d1945b45d46f10919aec06b"
+      "hash": "43ac38185641174f41e23ecbf7a24da51e4bc16548685bb3f26bc0d20394f096",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/43ac38185641174f41e23ecbf7a24da51e4bc16548685bb3f26bc0d20394f096"
     },
     {
       "step": "create_held_account",
       "claim": "NFT #1, held inside the account, gets an account of its own",
-      "hash": "b02d89fb6499fe07943f3f62a9d0aeaa3783a7ab33cedfa3cdb183bde695c0e5",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/b02d89fb6499fe07943f3f62a9d0aeaa3783a7ab33cedfa3cdb183bde695c0e5"
+      "hash": "eaa8838cee0219767f348b01e4cccb9b8ca20c1564cde2f256e14faccb78a6ef",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/eaa8838cee0219767f348b01e4cccb9b8ca20c1564cde2f256e14faccb78a6ef"
     },
     {
       "step": "guard_held_into_own_account",
@@ -123,14 +124,14 @@
     {
       "step": "mint_into_nested_account",
       "claim": "Ayşe, through both accounts, mints test NFT #2 into NFT #1's account",
-      "hash": "86c52ff1325a2253e3334bbe97fb29c558d794668285331517968e9863c079ee",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/86c52ff1325a2253e3334bbe97fb29c558d794668285331517968e9863c079ee"
+      "hash": "81c01beba33cb25cea6e339412577f94960467052f465d5b3776f8b44c10a519",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/81c01beba33cb25cea6e339412577f94960467052f465d5b3776f8b44c10a519"
     },
     {
       "step": "create_nested_account",
       "claim": "NFT #2 gets an account of its own",
-      "hash": "257720b6141f3d5ebcbdddc1b865a8fe7a9d962faf86ea35e57f39de4091f4bb",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/257720b6141f3d5ebcbdddc1b865a8fe7a9d962faf86ea35e57f39de4091f4bb"
+      "hash": "9835721a40e04948c1684fda99c7514b987230554ed59af13c2ab944937e018c",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9835721a40e04948c1684fda99c7514b987230554ed59af13c2ab944937e018c"
     },
     {
       "step": "guard_cycle",
@@ -138,10 +139,20 @@
       "result": "Error(Contract, #6)"
     },
     {
+      "step": "guard_allowance",
+      "claim": "Even the owner cannot approve a spender for the account's XLM through execute (AllowanceBlocked = #7)",
+      "result": "Error(Contract, #7)"
+    },
+    {
+      "step": "guard_allowance_path_b",
+      "claim": "The same approval signed through CAP-71 is rejected too",
+      "result": "Error(Auth, InvalidAction)"
+    },
+    {
       "step": "lock",
-      "claim": "Ayşe locks the account until ledger 6372082 (about 2 minutes), as a seller would during a sale",
-      "hash": "a69f80df7b982961b2a0a8ab9d409c303fbe5d437a83561a5f45304cb7fba759",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/a69f80df7b982961b2a0a8ab9d409c303fbe5d437a83561a5f45304cb7fba759"
+      "claim": "Ayşe locks the account until ledger 6381413 (about 2 minutes), as a seller would during a sale",
+      "hash": "40e9966e7457c1ad5e978ab5d56b11e6fc80b2475efb62a5231a219744958979",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/40e9966e7457c1ad5e978ab5d56b11e6fc80b2475efb62a5231a219744958979"
     },
     {
       "step": "locked_rejected",

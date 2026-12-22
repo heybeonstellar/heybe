@@ -12,8 +12,10 @@ type Flow = { flow: string; recordedAt: string; context: Record<string, unknown>
 const TITLES: Record<string, string> = {
   core: "Core flow: control follows the NFT",
   "stellar-8004": "stellar-8004 flow: an agent NFT with its own wallet",
+  sale: "Sale flow: an agent sold together with its money",
 };
-const ORDER = ["core", "stellar-8004"];
+const COMMANDS: Record<string, string> = { core: "flows", "stellar-8004": "flow:8004", sale: "flow:sale" };
+const ORDER = ["core", "stellar-8004", "sale"];
 
 const dir = join(ROOT, "deployments", "evidence");
 const flows: Flow[] = readdirSync(dir)
@@ -40,6 +42,7 @@ out.push("| Contract | Address |");
 out.push("|---|---|");
 out.push(`| Heybe registry | ${link(d.registry, contractLink(d.registry))} |`);
 out.push(`| Heybe account wasm hash | \`${d.accountWasmHash}\` |`);
+out.push(`| Heybe market (reference, prices in XLM) | ${link(d.market, contractLink(d.market))} |`);
 out.push(`| Heybe test NFT (OpenZeppelin SEP-50) | ${link(d.testNft, contractLink(d.testNft))} |`);
 out.push(`| XLM (Stellar Asset Contract) | ${link(d.xlmSac, contractLink(d.xlmSac))} |`);
 out.push(`| stellar-8004 identity registry (third party, unchanged) | ${link(d.stellar8004IdentityRegistry, contractLink(d.stellar8004IdentityRegistry))} |`);
@@ -48,7 +51,7 @@ out.push("");
 for (const f of flows) {
   out.push(`## ${TITLES[f.flow] ?? f.flow}`);
   out.push("");
-  out.push(`Recorded ${f.recordedAt.slice(0, 16).replace("T", " ")} UTC with \`npm run ${f.flow === "core" ? "flows" : "flow:8004"}\`.`);
+  out.push(`Recorded ${f.recordedAt.slice(0, 16).replace("T", " ")} UTC with \`npm run ${COMMANDS[f.flow]}\`.`);
   out.push("");
   const ctx = f.context;
   const facts: string[] = [];
@@ -73,18 +76,19 @@ for (const f of flows) {
 
 out.push("## Contract tests");
 out.push("");
-out.push("26 tests run in CI (`.github/workflows/ci.yml`) and locally:");
+out.push("59 tests run in CI (`.github/workflows/ci.yml`) and locally:");
 out.push("");
 out.push("```bash");
 out.push("cd contracts && stellar contract build && cargo test");
 out.push("```");
 out.push("");
-out.push("- `heybe-account` (19): Path A payments, control moving with the NFT, strangers and previous owners rejected, other NFTs held and sent, self-transfer and self-ownership guards, burned NFT, lock rules, and Path B with real CAP-71 auth entries (`set_auths`): owner delegate accepted, non-owner, extra and missing delegates rejected, delegation follows the NFT, lock respected.");
+out.push("- `heybe-account` (31): Path A payments, control moving with the NFT, strangers and previous owners rejected, other NFTs held and sent, self-transfer and ownership-cycle guards, allowances refused on both paths and revoking allowed, burned NFT, lock rules, and Path B with real CAP-71 auth entries (`set_auths`): owner delegate accepted, non-owner, extra and missing delegates rejected, delegation follows the NFT, lock respected.");
+out.push("- `heybe-market` (21): a sale with exact signatures, and the sales that must not happen: account emptied, emptied and refilled, or locked after the buyer looked, relisted, price raised, balance clawed back, NFT moved away and back, listing expired or cancelled, buyer short of money.");
 out.push("- `heybe-registry` (7): deterministic addresses, permissionless single creation, `created` event, funds sent before deployment, end-to-end flow and Path B against the compiled account wasm.");
 out.push("");
 out.push("## Not yet covered");
 out.push("");
-out.push("- Freighter signing a CAP-71 delegate entry in the browser. Path B is proven with a G key in scripts; the wallet path is tested with the web demo.");
+out.push("- Freighter signing a CAP-71 delegate entry in the browser. Path B is proven with a G key in scripts; the web app uses Path A.");
 out.push("- Passkey (`C...`) owners on testnet. Tests cover contract owners, which use the same host path.");
 out.push("");
 
